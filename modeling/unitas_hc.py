@@ -84,7 +84,7 @@ class PretrainedTokenizer(nn.Module):
         return self.decode(codes)
 
 
-class SFTok(BaseModel, PyTorchModelHubMixin, tags=["arxiv:2406.07550", "image-tokenization"], repo_url=None, license="apache-2.0"):
+class UNITAS_HC(BaseModel, PyTorchModelHubMixin, tags=["arxiv:2406.07550", "image-tokenization"], repo_url=None, license="apache-2.0"):
     def __init__(self, config):
 
         if isinstance(config, dict):

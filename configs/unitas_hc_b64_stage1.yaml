@@ -1,7 +1,7 @@
 experiment:
-    project: "sftok_b"
-    name: "sftok_b_stage2_run1"
-    output_dir: "sftok_b_stage2_run1"
+    project: "unitas-hc_b"
+    name: "unitas-hc_b_stage1_run1"
+    output_dir: "unitas-hc_b_stage1_run1"
     max_train_examples: 1_281_167
     save_every: 25_000
     eval_every: 50_000
@@ -12,7 +12,7 @@ experiment:
     init_weight: ""
 
 model:
-    model_type: "sftok" # "titok-maskgit" or "titok-multistep"
+    model_type: "unitas-hc"
     vq_model:
         codebook_size: 8192
         token_size: 32
@@ -27,7 +27,7 @@ model:
         semantic_guide: null
         pretrained_tokenizer_weight: "maskgit-vqgan-imagenet-f16-256.bin"
     decoder:
-        # sftok
+        # unitas-hc
         vit_dec_model_size: "base"
         vit_dec_patch_size: 16
         num_latent_tokens: 64
@@ -88,12 +88,12 @@ training:
     enable_wandb: False
     use_ema: True
     seed: 42
-    max_train_steps: 800_000
+    max_train_steps: 200_000
     num_generated_images: 2
     max_grad_norm: 1.0
     use_mlmloss: True
-    single_step_generation: False
-    guided_mask: True
+    single_step_generation: True
+    guided_mask: False
     mask_schedule: "arccos" # "arccos", "linear", "exponential", "cosine"
     mask_power: 1.0
     min_mask_ratio: 0.0

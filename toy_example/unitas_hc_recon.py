@@ -7,7 +7,7 @@ from data import SimpleImageDataset
 import torch
 from omegaconf import OmegaConf
 from modeling.titok import TiTok, PretrainedTokenizer
-from modeling.sftok import SFTok
+from modeling.unitas_hc import UNITAS_HC
 import torch.nn.functional as F
 import numpy as np
 import matplotlib.pyplot as plt
@@ -26,7 +26,7 @@ def main(device, config_path=None, model_ckpt_path=None, image_ids=None, ori_pat
     config = OmegaConf.load(config_path)
 
     # pretrained_tokenizer = create_pretrained_tokenizer(config).to(device)
-    model = SFTok(config)
+    model = UNITAS_HC(config)
 
     if model_ckpt_path is not None:
         print(f"Loading model from {model_ckpt_path}")
@@ -82,7 +82,7 @@ def main(device, config_path=None, model_ckpt_path=None, image_ids=None, ori_pat
                 reconstructed_image = reconstructed_images[j].clamp(0, 1)
 
                 ori_path_full = os.path.join(ori_path, f"ori_{global_idx}.png")
-                recon_path_full = os.path.join(recon_path, f"sftok-b_{global_idx}.png")
+                recon_path_full = os.path.join(recon_path, f"unitas-hc-b_{global_idx}.png")
 
                 vutils.save_image(original_image, ori_path_full)
                 vutils.save_image(reconstructed_image, recon_path_full)
@@ -104,7 +104,7 @@ if __name__ == "__main__":
     config_path = '/path/to/config.yaml'
     model_ckpt_path = '/path/to/model-checkpoint'
     original_images_dir = "/path/to/ori"
-    reconstructed_images_dir = "/path/to/sftok-b"
+    reconstructed_images_dir = "/path/to/unitas-hc-b"
 
     selected_ids = [1, 2, 3, 4, 5]  # Specify the image IDs you want to reconstruct
 

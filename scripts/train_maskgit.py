@@ -11,7 +11,7 @@ from omegaconf import OmegaConf
 from utils.logger import setup_logger
 
 from utils.train_utils import (
-    get_config, create_model_and_loss_module, get_titok_tokenizer, get_sftok_tokenizer,
+    get_config, create_model_and_loss_module, get_titok_tokenizer, get_unitas_hc_tokenizer,
     create_optimizer, create_lr_scheduler, create_dataloader,
     auto_resume, save_checkpoint, 
     train_one_epoch_generator)
@@ -63,7 +63,7 @@ def main():
         set_seed(config.training.seed, device_specific=True)
 
     # tokenizer = get_titok_tokenizer(config)
-    tokenizer = get_sftok_tokenizer(config)
+    tokenizer = get_unitas_hc_tokenizer(config)
     tokenizer.to(accelerator.device)
 
     model, ema_model, loss_module = create_model_and_loss_module(

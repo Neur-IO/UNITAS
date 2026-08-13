@@ -16,13 +16,13 @@ from torch.optim import AdamW
 from utils.lr_schedulers import get_scheduler
 from modeling.modules import EMAModel, ReconstructionLoss_Stage1, ReconstructionLoss_Stage2, ReconstructionLoss_Single_Stage, MLMLoss, ARLoss, ReconstructionLoss_MLMStage1
 from modeling.titok import TiTok, PretrainedTokenizer
-from modeling.sftok import SFTok
+from modeling.unitas_hc import UNITAS_HC
 from modeling.tatitok import TATiTok
 from modeling.maskgit import ImageBert, UViTBert
 from modeling.rar import RAR
 from modeling.maskgen import MaskGen_VQ, MaskGen_KL, open_clip_text_encoding
 from evaluator import VQGANEvaluator
-from demo_util import get_titok_tokenizer, get_tatitok_tokenizer, sample_fn, get_sftok_tokenizer
+from demo_util import get_titok_tokenizer, get_tatitok_tokenizer, sample_fn, get_unitas_hc_tokenizer
 
 from imagenet_classes import imagenet_idx2classname
 from utils.viz_utils import make_viz_from_samples, make_viz_from_samples_generation, make_viz_from_samples_t2i_generation
@@ -84,8 +84,8 @@ def create_model_and_loss_module(config, logger, accelerator,
     if model_type == "titok":
         model_cls = TiTok
         loss_cls = ReconstructionLoss_Stage2 if config.model.vq_model.finetune_decoder else ReconstructionLoss_Stage1
-    elif model_type == "sftok":
-        model_cls = SFTok
+    elif model_type == "unitas-hc":
+        model_cls = UNITAS_HC
         loss_cls = ReconstructionLoss_Stage2 if config.model.vq_model.finetune_decoder else ReconstructionLoss_MLMStage1
     elif model_type == "tatitok":
         model_cls = TATiTok
@@ -156,7 +156,7 @@ def create_model_and_loss_module(config, logger, accelerator,
             model_summary_str = summary(model, input_size=input_size, depth=5,
             col_names=("input_size", "output_size", "num_params", "params_percent", "kernel_size", "mult_adds"))
             logger.info(model_summary_str)
-        elif model_type in ["sftok"]:
+        elif model_type in ["unitas-hc"]:
             input_data = [
                 torch.randn(1, 3, config.dataset.preprocessing.crop_size, config.dataset.preprocessing.crop_size),
                 torch.ones(1, 256, dtype=torch.long)
@@ -463,7 +463,7 @@ def train_one_epoch(config, logger, accelerator,
                         reconstructed_images,
                         extra_results_dict
                     )    
-            elif model_type == "sftok":
+            elif model_type == "unitas-hc":
                 if config.training.guided_mask:
                     with torch.no_grad():
                         guided_mask = accelerator.unwrap_model(model).generate_guided_mask(x=images, proxy_codes=proxy_codes, use_semantic=False, mask_all=True)
@@ -1077,7 +1077,7 @@ def eval_reconstruction(
         if model_type == "titok":
             reconstructed_images, model_dict = local_model(images)
 
-        elif model_type == "sftok":
+        elif model_type == "unitas-hc":
             if config.training.single_step_generation:
                 if pretrained_tokenizer is not None:
                     pretrained_tokenizer.eval()
@@ -1098,7 +1098,7 @@ def eval_reconstruction(
             raise NotImplementedError
 
         if pretrained_tokenizer is not None:
-            if model_type == "sftok":
+            if model_type == "unitas-hc":
                 if config.training.single_step_generation:
                     reconstructed_images = reconstructed_images.argmax(2).view(reconstructed_images.shape[0], 16, 16)
                 else:
@@ -1143,7 +1143,7 @@ def reconstruct_images(model, original_images, fnames, accelerator,
 
     if model_type == "titok":
         reconstructed_images = accelerator.unwrap_model(model).decode(enc_tokens)
-    elif model_type == "sftok":
+    elif model_type == "unitas-hc":
         if config.training.single_step_generation:
             reconstructed_images, _, _ = accelerator.unwrap_model(model).decode(z_quantized=enc_tokens, 
                                                                         proxy_codes=proxy_codes,
@@ -1154,7 +1154,7 @@ def reconstruct_images(model, original_images, fnames, accelerator,
     elif model_type == "tatitok":
         reconstructed_images = accelerator.unwrap_model(model).decode(enc_tokens, text_guidance)
     if pretrained_tokenizer is not None:
-        if model_type == "sftok":
+        if model_type == "unitas-hc":
             if config.training.single_step_generation:
                 # single step
                 reconstructed_images = reconstructed_images.argmax(2).view(reconstructed_images.shape[0], 16, 16)
